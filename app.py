@@ -18,6 +18,16 @@ import payments
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
+def _full_state() -> dict[str, Any]:
+    state = db.get_state()
+    card_cfg = payments.get_card_config()
+    state["payment_config"] = {
+        "card_configured": card_cfg["configured"],
+        "card_bank": card_cfg["card_bank"],
+    }
+    return state
+
+
 class BiznesHandler(BaseHTTPRequestHandler):
     """Serves static frontend assets and JSON API endpoints."""
 
@@ -54,7 +64,7 @@ class BiznesHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         if path == "/api/state":
-            self._send_json(db.get_state())
+            self._send_json(_full_state())
             return
         if path == "/api/health":
             self._send_json({"ok": True})
@@ -120,8 +130,9 @@ class BiznesHandler(BaseHTTPRequestHandler):
 
             if path == "/api/payments/checkout":
                 plan_id = str(data.get("plan_id", "pro")).strip()
-                provider = str(data.get("provider", "click")).strip()
+                provider = str(data.get("provider", "card")).strip()
                 business_name = str(data.get("business_name", "")).strip()
+                customer_phone = str(data.get("customer_phone", "")).strip()
                 plan = db.get_plan(plan_id)
                 if not plan:
                     self._send_json({"error": "Tarif topilmadi"}, HTTPStatus.BAD_REQUEST)
@@ -138,13 +149,15 @@ class BiznesHandler(BaseHTTPRequestHandler):
                     provider=checkout["provider"],
                     business_name=business_name,
                     invoice_code=checkout["invoice_code"],
+                    customer_phone=customer_phone,
                 )
                 self._send_json(
                     {
                         "payment": payment,
                         "checkout_url": checkout["checkout_url"],
                         "mode": checkout["mode"],
-                        "state": db.get_state(),
+                        "card_info": checkout.get("card_info"),
+                        "state": _full_state(),
                     },
                     HTTPStatus.CREATED,
                 )

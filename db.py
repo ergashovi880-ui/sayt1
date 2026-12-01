@@ -145,12 +145,17 @@ def init_db() -> None:
                 provider TEXT NOT NULL,
                 amount_uzs INTEGER NOT NULL,
                 business_name TEXT NOT NULL,
+                customer_phone TEXT NOT NULL DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'kutilmoqda',
                 invoice_code TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
             );
             """
         )
+
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(payments)").fetchall()}
+        if "customer_phone" not in cols:
+            conn.execute("ALTER TABLE payments ADD COLUMN customer_phone TEXT NOT NULL DEFAULT ''")
 
         exists = conn.execute("SELECT COUNT(*) FROM business_profile").fetchone()[0]
         if exists == 0:
@@ -304,6 +309,7 @@ def create_payment(
     provider: str,
     business_name: str,
     invoice_code: str,
+    customer_phone: str = "",
 ) -> dict[str, Any]:
     plan = get_plan(plan_id)
     if not plan:
@@ -312,8 +318,8 @@ def create_payment(
     with get_conn() as conn:
         cur = conn.execute(
             """
-            INSERT INTO payments (plan_id, plan_name, provider, amount_uzs, business_name, status, invoice_code)
-            VALUES (?, ?, ?, ?, ?, 'kutilmoqda', ?)
+            INSERT INTO payments (plan_id, plan_name, provider, amount_uzs, business_name, customer_phone, status, invoice_code)
+            VALUES (?, ?, ?, ?, ?, ?, 'kutilmoqda', ?)
             """,
             (
                 plan["id"],
@@ -321,6 +327,7 @@ def create_payment(
                 provider,
                 plan["price_uzs"],
                 business_name.strip() or "Yangi mijoz biznesi",
+                customer_phone.strip(),
                 invoice_code,
             ),
         )
