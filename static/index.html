@@ -210,13 +210,15 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Obuna to'lovini tekshirish (Click / Payme Demo)</h2>
-          <span class="muted">Mijoz biznes nomini yozib to'lov havolasini yaratadi</span>
+          <h2>Obuna to'lovini qabul qilish (Karta / Click / Payme)</h2>
+          <span id="cardConfigStatus" class="muted">Mijoz biznes nomi va telefonini yozib to'lov qiladi</span>
         </div>
         <div class="checkout-bar">
           <input id="checkoutBizName" type="text" placeholder="Mijoz biznesi nomi (masalan: Baraka Oshxonasi)" />
+          <input id="checkoutPhone" type="tel" placeholder="Mijoz telefoni (+998 90 ...)" />
           <div class="provider-switch">
-            <label><input type="radio" name="provider" value="click" checked /> Click</label>
+            <label><input type="radio" name="provider" value="card" checked /> Karta orqali o'tkazma</label>
+            <label><input type="radio" name="provider" value="click" /> Click</label>
             <label><input type="radio" name="provider" value="payme" /> Payme</label>
           </div>
         </div>

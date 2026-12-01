@@ -118,6 +118,13 @@ function renderPricingAndPayments(state) {
     )
     .join("");
 
+  const cardStatus = document.getElementById("cardConfigStatus");
+  if (cardStatus && state.payment_config) {
+    cardStatus.textContent = state.payment_config.card_configured
+      ? `Shaxsiy karta ulangan (${state.payment_config.card_bank})`
+      : "Karta raqami hali sozlanmagan (Demo rejim)";
+  }
+
   const paymentsBody = document.getElementById("paymentsBody");
   if (!state.payments.length) {
     paymentsBody.innerHTML = `<tr><td colspan="7" class="muted">Hali obuna to'lovlari yaratilmagan.</td></tr>`;
@@ -129,15 +136,18 @@ function renderPricingAndPayments(state) {
       (p) => `
       <tr>
         <td><code>${escapeHtml(p.invoice_code)}</code></td>
-        <td>${escapeHtml(p.business_name)}</td>
+        <td>
+          ${escapeHtml(p.business_name)}
+          ${p.customer_phone ? `<br/><small class="muted">${escapeHtml(p.customer_phone)}</small>` : ""}
+        </td>
         <td>${escapeHtml(p.plan_name)}</td>
-        <td>${escapeHtml(p.provider.toUpperCase())}</td>
+        <td>${escapeHtml(p.provider === "card" ? "KARTA" : p.provider.toUpperCase())}</td>
         <td>${formatSum(p.amount_uzs)}</td>
         <td><span class="badge badge-${escapeHtml(p.status)}">${escapeHtml(p.status)}</span></td>
         <td>
           ${
             p.status === "kutilmoqda"
-              ? `<button class="btn btn-sm btn-green confirm-pay-btn" data-id="${p.id}">To'landi (Demo)</button>`
+              ? `<button class="btn btn-sm btn-green confirm-pay-btn" data-id="${p.id}">To'landi (Tasdiqlash)</button>`
               : `<span class="muted">Faol</span>`
           }
         </td>
@@ -282,23 +292,63 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // Pricing: create Click/Payme invoice
+  // Pricing: create Card / Click / Payme invoice
   document.getElementById("plansGrid").addEventListener("click", async (e) => {
     const btn = e.target.closest(".checkout-btn");
     if (!btn) return;
     const provider = document.querySelector("input[name='provider']:checked").value;
     const businessName = document.getElementById("checkoutBizName").value.trim() || appState.profile.name;
+    const customerPhone = document.getElementById("checkoutPhone").value.trim();
     const res = await api("/api/payments/checkout", {
       method: "POST",
       body: JSON.stringify({
         plan_id: btn.dataset.plan,
         provider,
         business_name: businessName,
+        customer_phone: customerPhone,
       }),
     });
     renderAll(res.state);
     const box = document.getElementById("checkoutResult");
     box.classList.remove("hidden");
+
+    if (provider === "card" && res.card_info) {
+      const info = res.card_info;
+      const rawDigits = info.card_number.replaceAll(" ", "").replace("(Demo)", "").trim();
+      box.innerHTML = `
+        <div class="card-transfer-box">
+          <div>
+            <strong>Hisob-faktura: ${escapeHtml(res.payment.invoice_code)}</strong>
+            <span class="muted"> · To'lov summasi: <strong style="color:#8ce9b5;">${formatSum(res.payment.amount_uzs)}</strong></span>
+          </div>
+          <div class="card-number-row">
+            <div>
+              <small class="muted">${escapeHtml(info.card_bank)} karta raqami:</small><br/>
+              <code class="card-number-code">${escapeHtml(info.card_number)}</code><br/>
+              <small>Karta egasi: <strong>${escapeHtml(info.card_holder)}</strong></small>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary copy-card-btn" data-card="${escapeHtml(rawDigits)}">Nusxa olish</button>
+          </div>
+          ${
+            info.p2p_url
+              ? `<div><a class="btn btn-sm btn-green" href="${escapeHtml(info.p2p_url)}" target="_blank" rel="noopener noreferrer">Ilova orqali o'tkazish</a></div>`
+              : ""
+          }
+          ${
+            info.contact_url
+              ? `<small>To'lov chekini yuborish: <a href="${escapeHtml(info.contact_url)}" target="_blank" rel="noopener noreferrer" style="color:#8ce9b5;">${escapeHtml(info.contact_url)}</a></small>`
+              : `<small class="muted">Pulni o'tkazib, chekni egasiga yuboring — administrator jadvaldan to'lovni tasdiqlaydi.</small>`
+          }
+          ${
+            !info.configured
+              ? `<small style="color:#fcd34d;">Eslatma: Real kartangiz chiqishi uchun Render → Environment bo'limida <code>PAYMENT_CARD_NUMBER</code> va <code>PAYMENT_CARD_HOLDER</code> ni kiriting.</small>`
+              : ""
+          }
+        </div>
+      `;
+      return;
+    }
+
     box.innerHTML = `
       <strong>Invoice yaratildi: ${escapeHtml(res.payment.invoice_code)} (${escapeHtml(res.payment.provider.toUpperCase())})</strong><br/>
       <small>Rejim: ${escapeHtml(res.mode)}. Haqiqiy kassa ulanganda mijoz quyidagi havolaga yo'naltiriladi:</small><br/>
@@ -306,6 +356,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         ${escapeHtml(res.checkout_url)}
       </a>
     `;
+  });
+
+  document.getElementById("checkoutResult").addEventListener("click", async (e) => {
+    const copyBtn = e.target.closest(".copy-card-btn");
+    if (!copyBtn) return;
+    try {
+      await navigator.clipboard.writeText(copyBtn.dataset.card);
+      copyBtn.textContent = "Nusxa olindi!";
+    } catch {
+      copyBtn.textContent = "Qo'lda ko'chiring";
+    }
   });
 
   // Pricing: confirm demo payment

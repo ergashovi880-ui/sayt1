@@ -442,6 +442,31 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
   border: 1px solid rgba(24, 184, 122, 0.35);
 }
 
+.card-transfer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-number-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.card-number-code {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #8ce9b5;
+}
+
 .hidden { display: none; }
 
 @media (max-width: 900px) {
