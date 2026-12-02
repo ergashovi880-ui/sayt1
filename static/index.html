@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BiznesAI — Mahalliy bizneslar uchun AI + CRM SaaS</title>
+  <title>BiznesAI — Biznesingiz uchun onlayn buyurtma va AI yordamchi</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -12,25 +12,25 @@
       <div class="brand">
         <span class="brand-badge">AI</span>
         <div>
-          <strong>BiznesAI Platforma</strong>
-          <small>Oylik obunaga sotiladigan tayyor SaaS</small>
+          <strong>BiznesAI</strong>
+          <small>Onlayn buyurtma va aqlli yordamchi</small>
         </div>
       </div>
 
       <nav class="tabs" aria-label="Bo'limlar">
-        <button class="tab-btn active" data-tab="client">Mijoz Sayti (Demo)</button>
-        <button class="tab-btn" data-tab="admin">Admin CRM <span id="pendingBadge" class="pill-count">0</span></button>
-        <button class="tab-btn" data-tab="pricing">Daromad &amp; Tariflar</button>
+        <button class="tab-btn active" data-tab="client">Mijozlar sahifasi</button>
+        <button class="tab-btn" data-tab="admin">Buyurtmalar (Admin) <span id="pendingBadge" class="pill-count">0</span></button>
+        <button class="tab-btn" data-tab="pricing">Narxlar va To'lov</button>
       </nav>
     </div>
   </header>
 
   <section class="niche-bar">
     <div class="container niche-inner">
-      <span class="niche-label">Mijozga ko'rsatish uchun shablon:</span>
+      <span class="niche-label">Biznes turini tanlang:</span>
       <div class="niche-pills">
         <button class="niche-btn active" data-niche="salon">Go'zallik saloni</button>
-        <button class="niche-btn" data-niche="cafe">Kafe &amp; Yetkazib berish</button>
+        <button class="niche-btn" data-niche="cafe">Kafe va yetkazib berish</button>
         <button class="niche-btn" data-niche="center">O'quv markazi</button>
       </div>
     </div>
@@ -58,15 +58,15 @@
           <div class="card">
             <div class="card-head">
               <h2>Xizmatlar va narxlar</h2>
-              <span class="muted">Tanlash tugmasi formani to'ldiradi</span>
+              <span class="muted">Tanlasangiz, pastdagi ariza avtomatik to'ladi</span>
             </div>
             <div id="servicesGrid" class="services-list"></div>
           </div>
 
           <div id="bookingBox" class="card">
             <div class="card-head">
-              <h2>Tezkor buyurtma / bron</h2>
-              <span class="muted">Darhol Admin CRM ga tushadi</span>
+              <h2>Onlayn buyurtma berish</h2>
+              <span class="muted">Arizangiz darhol boshqaruv bo'limiga tushadi</span>
             </div>
             <form id="orderForm" class="form-grid">
               <label>
@@ -101,7 +101,7 @@
           <div class="card-head">
             <div>
               <h2>24/7 AI Maslahatchi</h2>
-              <small id="aiModeLabel" class="muted">O'zbek tilidagi aqlli yordamchi</small>
+              <small id="aiModeLabel" class="muted">Savollarga o'zbek tilida darhol javob beradi</small>
             </div>
             <span class="online-dot">Online</span>
           </div>
@@ -126,19 +126,24 @@
     <section id="tab-admin" class="tab-panel">
       <div class="kpi-grid">
         <div class="card kpi">
+          <span class="muted">Saytga kirganlar</span>
+          <strong id="kpiVisits">0</strong>
+          <small id="kpiTodayVisits" class="muted">Bugun: 0</small>
+        </div>
+        <div class="card kpi">
           <span class="muted">Jami buyurtmalar</span>
           <strong id="kpiTotal">0</strong>
         </div>
         <div class="card kpi">
-          <span class="muted">Yangi (kutilayotgan)</span>
+          <span class="muted">Yangi arizalar</span>
           <strong id="kpiPending">0</strong>
         </div>
         <div class="card kpi">
-          <span class="muted">Tasdiqlangan mijoz tushumi</span>
+          <span class="muted">Buyurtmalardan tushum</span>
           <strong id="kpiRevenue">0 so'm</strong>
         </div>
         <div class="card kpi">
-          <span class="muted">SaaS obuna daromadingiz</span>
+          <span class="muted">Obuna to'lovlari</span>
           <strong id="kpiSubRevenue">0 so'm</strong>
         </div>
       </div>
@@ -146,8 +151,8 @@
       <div class="grid-admin">
         <div class="card">
           <div class="card-head">
-            <h2>Mijoz buyurtmalari (CRM)</h2>
-            <span class="muted">Statusni bir bosishda o'zgartiring</span>
+            <h2>Kelgan buyurtmalar</h2>
+            <span class="muted">Holatni bir bosishda belgilang</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -198,24 +203,23 @@
     <section id="tab-pricing" class="tab-panel">
       <div class="card monetization-banner">
         <div>
-          <span class="tag">Sizning daromad modelingiz</span>
-          <h2>Bu saytni mahalliy bizneslarga oylik obunaga soting</h2>
+          <span class="tag">Biznesingiz uchun tayyor yechim</span>
+          <h2>O'z biznesingizga AI maslahatchi va onlayn buyurtma saytini ulang</h2>
           <p class="subtitle">
-            O'zbekistonda minglab go'zallik salonlari, kafelar, stomatologiyalar va o'quv markazlari hali ham faqat Instagram DM da javob beradi.
-            Siz ularga tayyor AI maslahatchi + onlayn bron + CRM tizimini 1 kunda ulab berib, har biridan oyiga <strong>199 000 – 799 000 so'm</strong> olishingiz mumkin.
-            Masalan, 20 ta faol mijoz × 399 000 so'm = <strong>7 980 000 so'm/oy barqaror daromad</strong>.
+            Go'zallik saloni, kafe, do'kon yoki o'quv markazingiz mijozlari 24/7 savollariga javob olib, onlayn navbatga yozilishi yoki buyurtma qoldirishi mumkin.
+            O'zingizga mos tarifni tanlab, 1 kunda ishga tushiring — oylik narxi <strong>199 000 so'mdan</strong> boshlanadi.
           </p>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>Obuna to'lovini qabul qilish (Karta / Click / Payme)</h2>
-          <span id="cardConfigStatus" class="muted">Mijoz biznes nomi va telefonini yozib to'lov qiladi</span>
+          <h2>Obuna uchun to'lov qilish</h2>
+          <span id="cardConfigStatus" class="muted">Biznes nomingiz va telefon raqamingizni yozib to'lov turini tanlang</span>
         </div>
         <div class="checkout-bar">
-          <input id="checkoutBizName" type="text" placeholder="Mijoz biznesi nomi (masalan: Baraka Oshxonasi)" />
-          <input id="checkoutPhone" type="tel" placeholder="Mijoz telefoni (+998 90 ...)" />
+          <input id="checkoutBizName" type="text" placeholder="Biznesingiz nomi (masalan: Baraka Oshxonasi)" />
+          <input id="checkoutPhone" type="tel" placeholder="Telefon raqamingiz (+998 90 ...)" />
           <div class="provider-switch">
             <label><input type="radio" name="provider" value="card" checked /> Karta orqali o'tkazma</label>
             <label><input type="radio" name="provider" value="click" /> Click</label>
@@ -228,19 +232,19 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Obuna to'lovlari tarixi</h2>
+          <h2>To'lovlar ro'yxati</h2>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Invoice</th>
+                <th>Buyurtma raqami</th>
                 <th>Biznes</th>
                 <th>Tarif</th>
-                <th>Tizim</th>
+                <th>To'lov turi</th>
                 <th>Summa</th>
                 <th>Holat</th>
-                <th>Demo tasdiqlash</th>
+                <th>Tasdiqlash</th>
               </tr>
             </thead>
             <tbody id="paymentsBody"></tbody>

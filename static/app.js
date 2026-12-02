@@ -64,6 +64,10 @@ function renderProfileAndServices(state) {
 function renderAdmin(state) {
   const { stats, orders } = state;
   document.getElementById("pendingBadge").textContent = stats.pending_orders;
+  const visitsEl = document.getElementById("kpiVisits");
+  if (visitsEl) visitsEl.textContent = stats.total_visits ?? 0;
+  const todayVisitsEl = document.getElementById("kpiTodayVisits");
+  if (todayVisitsEl) todayVisitsEl.textContent = `Bugun: ${stats.today_visits ?? 0}`;
   document.getElementById("kpiTotal").textContent = stats.total_orders;
   document.getElementById("kpiPending").textContent = stats.pending_orders;
   document.getElementById("kpiRevenue").textContent = formatSum(stats.confirmed_revenue_uzs);
@@ -113,7 +117,7 @@ function renderPricingAndPayments(state) {
           <div class="plan-price">${formatSum(p.price_uzs)} <small class="muted">/ ${escapeHtml(p.period)}</small></div>
           <ul>${p.features.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>
         </div>
-        <button class="btn btn-primary checkout-btn" data-plan="${escapeHtml(p.id)}">To'lov havolasi yaratish</button>
+        <button class="btn btn-primary checkout-btn" data-plan="${escapeHtml(p.id)}">Tanlash va to'lash</button>
       </div>`
     )
     .join("");
@@ -121,8 +125,8 @@ function renderPricingAndPayments(state) {
   const cardStatus = document.getElementById("cardConfigStatus");
   if (cardStatus && state.payment_config) {
     cardStatus.textContent = state.payment_config.card_configured
-      ? `Shaxsiy karta ulangan (${state.payment_config.card_bank})`
-      : "Karta raqami hali sozlanmagan (Demo rejim)";
+      ? `Karta orqali to'lov yoqilgan (${state.payment_config.card_bank})`
+      : "Karta ma'lumotlari hali kiritilmagan";
   }
 
   const paymentsBody = document.getElementById("paymentsBody");
@@ -180,7 +184,7 @@ async function sendChatMessage(message) {
       body: JSON.stringify({ message }),
     });
     document.getElementById("aiModeLabel").textContent =
-      res.mode === "gemini" ? "Gemini AI ulangan" : "Tezkor lokal AI rejimi";
+      res.mode === "gemini" ? "Sun'iy intellekt (Gemini) ulangan" : "Aqlli yordamchi faol";
     appendChat("bot", res.reply);
   } catch (err) {
     appendChat("bot", `Xatolik: ${err.message}`);
@@ -189,7 +193,14 @@ async function sendChatMessage(message) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {
-    const state = await api("/api/state");
+    let state;
+    if (!sessionStorage.getItem("biznesai_visited")) {
+      const visitRes = await api("/api/visit", { method: "POST" });
+      state = visitRes.state;
+      sessionStorage.setItem("biznesai_visited", "1");
+    } else {
+      state = await api("/api/state");
+    }
     renderAll(state);
     appendChat(
       "bot",
@@ -242,7 +253,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       renderAll(res.state);
       form.reset();
-      msgEl.textContent = "Buyurtma qabul qilindi! Admin CRM da ko'rishingiz mumkin.";
+      msgEl.textContent = "Buyurtmangiz qabul qilindi! Tez orada siz bilan bog'lanamiz.";
     } catch (err) {
       msgEl.textContent = err.message;
     }
@@ -318,7 +329,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       box.innerHTML = `
         <div class="card-transfer-box">
           <div>
-            <strong>Hisob-faktura: ${escapeHtml(res.payment.invoice_code)}</strong>
+            <strong>To'lov raqami: ${escapeHtml(res.payment.invoice_code)}</strong>
             <span class="muted"> · To'lov summasi: <strong style="color:#8ce9b5;">${formatSum(res.payment.amount_uzs)}</strong></span>
           </div>
           <div class="card-number-row">
@@ -350,8 +361,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     box.innerHTML = `
-      <strong>Invoice yaratildi: ${escapeHtml(res.payment.invoice_code)} (${escapeHtml(res.payment.provider.toUpperCase())})</strong><br/>
-      <small>Rejim: ${escapeHtml(res.mode)}. Haqiqiy kassa ulanganda mijoz quyidagi havolaga yo'naltiriladi:</small><br/>
+      <strong>To'lov raqami: ${escapeHtml(res.payment.invoice_code)} (${escapeHtml(res.payment.provider.toUpperCase())})</strong><br/>
+      <small>To'lov qilish uchun quyidagi havolani bosing:</small><br/>
       <a href="${escapeHtml(res.checkout_url)}" target="_blank" rel="noopener noreferrer" style="color:#8ce9b5;word-break:break-all;">
         ${escapeHtml(res.checkout_url)}
       </a>
