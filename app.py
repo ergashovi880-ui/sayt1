@@ -80,6 +80,11 @@ class BiznesHandler(BaseHTTPRequestHandler):
             return
 
         try:
+            if path == "/api/visit":
+                visit_stats = db.record_visit()
+                self._send_json({"visit": visit_stats, "state": _full_state()}, HTTPStatus.CREATED)
+                return
+
             if path == "/api/niche":
                 niche = str(data.get("niche", "")).strip()
                 self._send_json(db.seed_niche(niche))

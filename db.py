@@ -64,9 +64,9 @@ PLANS: list[dict[str, Any]] = [
         "price_uzs": 199000,
         "period": "oyiga",
         "features": [
-            "Tayyor buyurtma va bron sahifasi",
-            "Oddiy CRM buyurtmalar ro'yxati",
-            "Telegram/telefon orqali tezkor aloqa",
+            "Tayyor buyurtma va navbat sahifasi",
+            "Qulay buyurtmalar ro'yxati",
+            "Telegram va telefon orqali tezkor aloqa",
         ],
     },
     {
@@ -78,7 +78,7 @@ PLANS: list[dict[str, Any]] = [
         "features": [
             "24/7 AI Maslahatchi (o'zbek tilida)",
             "Cheksiz xizmat va buyurtma boshqaruvi",
-            "Click / Payme onlayn to'lov integratsiyasi",
+            "Karta, Click va Payme orqali to'lov qabul qilish",
         ],
     },
     {
@@ -87,9 +87,9 @@ PLANS: list[dict[str, Any]] = [
         "price_uzs": 799000,
         "period": "oyiga",
         "features": [
-            "Bir nechta filial va shaxsiy domen",
-            "Maxsus AI prompt va analitika hisobotlari",
-            "Shaxsiy texnik qo'llab-quvvatlash",
+            "Bir nechta filial va shaxsiy domen (.uz / .com)",
+            "Biznesingizga moslangan AI va hisobotlar",
+            "Shaxsiy texnik yordam",
         ],
     },
 ]
@@ -148,6 +148,11 @@ def init_db() -> None:
                 customer_phone TEXT NOT NULL DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'kutilmoqda',
                 invoice_code TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+            );
+
+            CREATE TABLE IF NOT EXISTS visits (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
             );
             """
@@ -215,6 +220,17 @@ def seed_niche(niche_key: str, conn: sqlite3.Connection | None = None) -> dict[s
     return get_state()
 
 
+def record_visit() -> dict[str, int]:
+    """Record a site visit and return total and today's visit counts."""
+    with get_conn() as conn:
+        conn.execute("INSERT INTO visits DEFAULT VALUES")
+        total = conn.execute("SELECT COUNT(*) FROM visits").fetchone()[0]
+        today = conn.execute(
+            "SELECT COUNT(*) FROM visits WHERE date(created_at) = date('now', 'localtime')"
+        ).fetchone()[0]
+    return {"total_visits": int(total), "today_visits": int(today)}
+
+
 def get_state() -> dict[str, Any]:
     """Return full dashboard + storefront state."""
     with get_conn() as conn:
@@ -222,6 +238,10 @@ def get_state() -> dict[str, Any]:
         services = [dict(r) for r in conn.execute("SELECT * FROM services ORDER BY id ASC").fetchall()]
         orders = [dict(r) for r in conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()]
         payments = [dict(r) for r in conn.execute("SELECT * FROM payments ORDER BY id DESC").fetchall()]
+        total_visits = conn.execute("SELECT COUNT(*) FROM visits").fetchone()[0]
+        today_visits = conn.execute(
+            "SELECT COUNT(*) FROM visits WHERE date(created_at) = date('now', 'localtime')"
+        ).fetchone()[0]
 
     confirmed_revenue = sum(o["price_uzs"] for o in orders if o["status"] in ("tasdiqlandi", "bajarildi"))
     subscription_revenue = sum(p["amount_uzs"] for p in payments if p["status"] == "tolandi")
@@ -237,6 +257,8 @@ def get_state() -> dict[str, Any]:
             "pending_orders": sum(1 for o in orders if o["status"] == "yangi"),
             "confirmed_revenue_uzs": confirmed_revenue,
             "subscription_revenue_uzs": subscription_revenue,
+            "total_visits": int(total_visits),
+            "today_visits": int(today_visits),
         },
     }
 
